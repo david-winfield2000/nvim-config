@@ -4,9 +4,9 @@ return {
 		formatters_by_ft = {
 			lua = { "stylua" },
 			python = {
+				"isort",
 				"ruff",
 				"black",
-				"isort",
 			},
 			go = {
 				"gofmt",
