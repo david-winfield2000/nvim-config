@@ -18,7 +18,7 @@ return {
 		},
 		formatters = {
 			prettier = {
-				prepend_args = { "--prose-wrap", "always" },
+				prepend_args = { "--prose-wrap", "preserve" },
 			},
 		},
 		format_on_save = {
