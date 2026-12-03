@@ -25,6 +25,7 @@ return {
 			},
 			["<leader>cs"] = {
 				model = "sonnet",
+				lsp = true,
 				desc = "Claude Sonnet: custom prompt",
 			},
 		},
