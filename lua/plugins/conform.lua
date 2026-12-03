@@ -16,6 +16,11 @@ return {
 			cpp = { "clang-format" },
 			["_"] = { "prettier" },
 		},
+		formatters = {
+			prettier = {
+				prepend_args = { "--prose-wrap", "always" },
+			},
+		},
 		format_on_save = {
 			timeout_ms = 2000,
 			lsp_fallback = true,
