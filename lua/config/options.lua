@@ -15,15 +15,6 @@ vim.g.loaded_python3_provider = 0
 -- inline diagnostics
 vim.diagnostic.config({ virtual_text = true })
 
--- line length
-vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "markdown", "text" },
-	callback = function()
-		vim.opt_local.textwidth = 80
-		vim.opt_local.colorcolumn = "81"
-	end,
-})
-
 -- netrw
 vim.g.netrw_bufsettings = "noma nomod nu rnu nobl nowrap ro"
 
