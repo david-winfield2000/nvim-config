@@ -67,9 +67,6 @@ return {
 			})
 
 			-- Enable LSP
-			vim.lsp.config("clangd", {
-				capabilities = capabilities,
-			})
 			vim.lsp.enable({ "lua_ls", "pyright", "gopls", "clangd" })
 
 			-- Insert `(` after select function or method item
