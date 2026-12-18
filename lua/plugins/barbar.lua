@@ -10,77 +10,13 @@ return {
 	end,
 	event = "VeryLazy",
 	keys = {
-		-- Move to previous/next
-		-- { "gt", "<Cmd>BufferNext<CR>", desc = "Next buffer" },
+		-- -- Move to previous/next
 		-- { "gT", "<Cmd>BufferPrevious<CR>", desc = "Prev buffer" },
+		-- { "gt", "<Cmd>BufferNext<CR>", desc = "Next buffer" },
 
-		-- Re-order to previous/next
-		{ "[b", "<Cmd>BufferMovePrevious<CR>", desc = "Move buffer left" },
-		{ "]b", "<Cmd>BufferMoveNext<CR>", desc = "Move buffer right" },
-
-		-- Magic buffer-picking mode
-		-- Delete mode: press 1-9 to mark/unmark a tab, Enter to close the marked tabs, Esc to cancel.
-		-- Numbers stay fixed until you exit.
-		{
-			"<leader>bd",
-			function()
-				local state = require("barbar.state")
-				local bbye = require("barbar.bbye")
-				local snapshot = vim.deepcopy(state.buffers) -- fixed numbering
-				local marked = {} ---@type table<integer, boolean>
-				local order = {} ---@type integer[] marks in the order pressed
-				while true do
-					local nums = {}
-					for i, b in ipairs(snapshot) do
-						if marked[b] then
-							table.insert(nums, i)
-						end
-					end
-					local msg = "Delete mode: 1-9 mark/unmark, Bksp undo, Enter confirm, Esc cancel. Marked: "
-						.. table.concat(nums, ",")
-					vim.api.nvim_echo({ { msg, "ModeMsg" } }, false, {})
-					vim.cmd("redraw")
-					local key = vim.fn.getcharstr()
-					if key == "\27" then
-						marked = {} -- cancel
-						break
-					elseif key == "\r" then
-						break
-					elseif key == vim.keycode("<BS>") or key == "\8" or key == "\127" then
-						local last = table.remove(order) -- undo the last mark
-						if last then
-							marked[last] = nil
-						end
-						key = ""
-					end
-					local bufnr = snapshot[tonumber(key) or 0]
-					if bufnr then
-						if marked[bufnr] then
-							marked[bufnr] = nil
-							for i, b in ipairs(order) do
-								if b == bufnr then
-									table.remove(order, i)
-									break
-								end
-							end
-						else
-							marked[bufnr] = true
-							table.insert(order, bufnr)
-						end
-					end
-				end
-				for _, b in ipairs(snapshot) do
-					if marked[b] and vim.api.nvim_buf_is_valid(b) then
-						bbye.bdelete(false, b)
-					end
-				end
-				vim.cmd("echo ''")
-			end,
-			desc = "Delete buffers by number",
-		},
-
-		-- Close buffer
-		{ "<leader>x", "<Cmd>BufferClose<CR>", desc = "Close buffer" },
+		-- -- Re-order to previous/next
+		-- { "[b", "<Cmd>BufferMovePrevious<CR>", desc = "Move buffer left" },
+		-- { "]b", "<Cmd>BufferMoveNext<CR>", desc = "Move buffer right" },
 
 		-- Goto buffer in position...
 		{ "<leader>1", "<Cmd>BufferGoto 1<CR>", desc = "Buffer 1" },
@@ -93,10 +29,48 @@ return {
 		{ "<leader>8", "<Cmd>BufferGoto 8<CR>", desc = "Buffer 8" },
 		{ "<leader>9", "<Cmd>BufferGoto 9<CR>", desc = "Buffer 9" },
 		{ "<leader>0", "<Cmd>BufferLast<CR>", desc = "Last buffer" },
+
+		-- -- Pin/unpin buffer
+		-- { "<leader>bp", "<Cmd>BufferPin<CR>", desc = "Pin buffer" },
+
+		-- Close buffer
+		{ "<leader>x", "<Cmd>BufferClose<CR>", desc = "Close buffer" },
+
+		-- Magic buffer-picking mode
+		{ "<leader>p", "<Cmd>BufferPick<CR>", desc = "Pick buffer" },
+		-- Delete mode: press 1-9 to close that tab, Esc to exit
+		{
+			"<leader>bd",
+			function()
+				local state = require("barbar.state")
+				local render = require("barbar.ui.render")
+				while true do
+					render.update()
+					vim.api.nvim_echo({ { "Close buffer: 1-9, Esc to exit", "ModeMsg" } }, false, {})
+					vim.cmd("redraw")
+					local key = vim.fn.getcharstr()
+					if key == "\27" then
+						break
+					end
+					local bufnr = state.buffers[tonumber(key) or 0]
+					if bufnr then
+						require("barbar.bbye").bdelete(false, bufnr)
+						vim.wait(50) -- let barbar update its tab list
+					end
+				end
+				vim.cmd("echo ''")
+			end,
+			desc = "Close buffers by number",
+		},
+
+		-- -- Sort automatically by...
+		-- { "<leader>bb", "<Cmd>BufferOrderByBufferNumber<CR>", desc = "Sort by buffer number" },
+		-- { "<leader>bn", "<Cmd>BufferOrderByName<CR>", desc = "Sort by name" },
+		-- { "<leader>bd", "<Cmd>BufferOrderByDirectory<CR>", desc = "Sort by directory" },
+		-- { "<leader>bl", "<Cmd>BufferOrderByLanguage<CR>", desc = "Sort by language" },
+		-- { "<leader>bw", "<Cmd>BufferOrderByWindowNumber<CR>", desc = "Sort by window number" },
 	},
 	opts = {
-		-- animation = true,
-		-- insert_at_start = true,
-		icons = { buffer_index = true },
+		icons = { buffer_index = true }, -- show position numbers on tabs
 	},
 }
