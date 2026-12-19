@@ -37,7 +37,7 @@ return {
 		{ "<leader>x", "<Cmd>BufferClose<CR>", desc = "Close buffer" },
 
 		-- Magic buffer-picking mode
-		{ "<leader>p", "<Cmd>BufferPick<CR>", desc = "Pick buffer" },
+		-- { "<leader>p", "<Cmd>BufferPick<CR>", desc = "Pick buffer" },
 		-- Delete mode: press 1-9 to close that tab, Esc to exit
 		{
 			"<leader>bd",
