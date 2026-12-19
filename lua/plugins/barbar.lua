@@ -38,29 +38,66 @@ return {
 
 		-- Magic buffer-picking mode
 		-- { "<leader>p", "<Cmd>BufferPick<CR>", desc = "Pick buffer" },
-		-- Delete mode: press 1-9 to close that tab, Esc to exit
+		-- Delete mode: press 1-9 to toggle a tab (highlighted), Enter to delete marked, Esc to cancel
 		{
 			"<leader>bd",
 			function()
 				local state = require("barbar.state")
+				local buffer = require("barbar.buffer")
 				local render = require("barbar.ui.render")
-				while true do
-					render.update()
-					vim.api.nvim_echo({ { "Close buffer: 1-9, Esc to exit", "ModeMsg" } }, false, {})
-					vim.cmd("redraw")
-					local key = vim.fn.getcharstr()
-					if key == "\27" then
-						break
+				local marked = {} ---@type table<integer, boolean>
+
+				-- Marked tabs render as "Alternate"; restyle those groups while in this mode
+				local err_fg = vim.api.nvim_get_hl(0, { name = "DiagnosticError", link = false }).fg
+				local groups = { "", "Mod", "Pin", "Index", "Btn", "ModBtn", "Sign", "SignRight" }
+				local saved = {}
+				for _, suffix in ipairs(groups) do
+					local name = "BufferAlternate" .. suffix
+					saved[name] = vim.api.nvim_get_hl(0, { name = name, link = true })
+					vim.api.nvim_set_hl(0, name, { fg = err_fg, bold = true, strikethrough = true })
+				end
+				local orig_activity = buffer.get_activity
+				buffer.get_activity = function(bufnr)
+					if marked[bufnr] then
+						return buffer.activities.Alternate
 					end
-					local bufnr = state.buffers[tonumber(key) or 0]
-					if bufnr then
+					return orig_activity(bufnr)
+				end
+
+				local confirmed = false
+				pcall(function()
+					while true do
+						render.update()
+						vim.api.nvim_echo({ { "Toggle 1-9, Enter to delete, Esc to cancel", "ModeMsg" } }, false, {})
+						vim.cmd("redraw")
+						local key = vim.fn.getcharstr()
+						if key == "\27" then
+							return
+						elseif key == "\r" then
+							confirmed = true
+							return
+						end
+						local bufnr = state.buffers[tonumber(key) or 0]
+						if bufnr then
+							marked[bufnr] = not marked[bufnr] or nil
+						end
+					end
+				end)
+
+				-- restore
+				buffer.get_activity = orig_activity
+				for name, hl in pairs(saved) do
+					vim.api.nvim_set_hl(0, name, hl)
+				end
+				if confirmed then
+					for bufnr in pairs(marked) do
 						require("barbar.bbye").bdelete(false, bufnr)
-						vim.wait(50) -- let barbar update its tab list
 					end
 				end
+				render.update()
 				vim.cmd("echo ''")
 			end,
-			desc = "Close buffers by number",
+			desc = "Mark buffers, Enter to delete",
 		},
 
 		-- -- Sort automatically by...
